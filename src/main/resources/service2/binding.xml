@@ -1,0 +1,8 @@
+<bindings xmlns="https://jakarta.ee/xml/ns/jaxb" version="3.0"
+          xmlns:xs="http://www.w3.org/2001/XMLSchema">
+    <globalBindings>
+        <javaType name="java.util.Calendar" xmlType="xs:dateTime"
+                  parseMethod="com.example.demo.ConverterCustom.parseDateTime"
+                  printMethod="com.example.demo.ConverterCustom.printDateTime"/>
+    </globalBindings>
+</bindings>

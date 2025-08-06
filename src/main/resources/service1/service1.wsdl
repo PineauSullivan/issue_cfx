@@ -1,0 +1,81 @@
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+			 xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+			 xmlns:dc="http://purl.org/dc/terms"
+			 xmlns:xs="http://www.w3.org/2001/XMLSchema"
+			 xmlns:tns="http://www.example.com/dateservice"
+			 targetNamespace="http://www.example.com/dateservice">
+
+	<types>
+		<xs:schema targetNamespace="http://purl.org/dc/terms" elementFormDefault="qualified">
+			<xs:element name="date">
+				<xs:simpleType>
+					<xs:annotation>
+						<xs:documentation>Restriction du type date pour forcer le renseignement du fuseau horaire.</xs:documentation>
+					</xs:annotation>
+					<xs:restriction base="xs:dateTime">
+						<xs:pattern value="\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:schema>
+
+		<xs:schema targetNamespace="http://www.example.com/dateservice" elementFormDefault="qualified">
+			<xs:import namespace="http://purl.org/dc/terms"/>
+
+			<xs:element name="DateRequest">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element ref="dc:date">
+							<xs:annotation>
+								<xs:documentation>Horodatage de l'appel téléphonique. Si cet horodatage n'est pas disponible, il est possible de mettre l'horodatage de l'appel WS car l'écart est suffisamment réduit.</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+
+			<xs:element name="DateResponse">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="confirmation" type="xs:string"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:schema>
+	</types>
+
+	<message name="DateRequest">
+		<part name="parameters" element="tns:DateRequest"/>
+	</message>
+
+	<message name="DateResponse">
+		<part name="parameters" element="tns:DateResponse"/>
+	</message>
+
+	<portType name="DateServicePort">
+		<operation name="handleDateRequest">
+			<input message="tns:DateRequest"/>
+			<output message="tns:DateResponse"/>
+		</operation>
+	</portType>
+
+	<binding name="DateServiceSoapBinding" type="tns:DateServicePort">
+		<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+
+		<operation name="handleDateRequest">
+			<soap:operation soapAction="handleDateRequest"/>
+			<input>
+				<soap:body use="literal"/>
+			</input>
+			<output>
+				<soap:body use="literal"/>
+			</output>
+		</operation>
+	</binding>
+
+	<service name="DateService">
+		<port name="DateServiceSoapPort" binding="tns:DateServiceSoapBinding">
+			<soap:address location="http://localhost:8080/ws"/>
+		</port>
+	</service>
+</definitions>
